@@ -10,4 +10,5 @@ aks_node_count   = 1
 
 aks_user_node_pools = {}
 
-db_sku_name = "B_Standard_B1ms"
+enable_database = false
+db_sku_name     = "B_Standard_B1ms"

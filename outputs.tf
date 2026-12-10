@@ -17,3 +17,16 @@ output "database_fqdn" {
   description = "Private host name of the PostgreSQL server."
   value       = module.database.server_fqdn
 }
+
+output "database_administrator_login" {
+  description = "Administrator user name of the PostgreSQL server."
+  value       = module.database.administrator_login
+}
+
+# Hidden in plan and apply output only; the value is still stored in plain text in the
+# state file and is printed by terraform output -raw database_administrator_password
+output "database_administrator_password" {
+  description = "Administrator password of the PostgreSQL server."
+  value       = module.database.administrator_password
+  sensitive   = true
+}

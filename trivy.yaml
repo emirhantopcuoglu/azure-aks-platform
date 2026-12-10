@@ -1,0 +1,12 @@
+exit-code: 1
+ignorefile: .trivyignore.yaml
+
+scan:
+  skip-dirs:
+    - .terraform
+
+misconfiguration:
+  terraform:
+    # Prod values enable every optional resource (database, user node pools), so none is skipped
+    vars:
+      - environments/prod.tfvars

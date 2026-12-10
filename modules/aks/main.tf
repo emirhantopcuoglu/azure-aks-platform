@@ -15,6 +15,8 @@ resource "azurerm_kubernetes_cluster" "main" {
   sku_tier            = "Free"
   tags                = var.tags
 
+  role_based_access_control_enabled = true
+
   default_node_pool {
     name            = "system"
     vm_size         = var.node_vm_size
@@ -32,6 +34,8 @@ resource "azurerm_kubernetes_cluster" "main" {
     network_plugin      = "azure"
     network_plugin_mode = "overlay"
     pod_cidr            = local.pod_cidr
+    network_data_plane  = "cilium"
+    network_policy      = "cilium"
     load_balancer_sku   = "standard"
     outbound_type       = "loadBalancer"
   }

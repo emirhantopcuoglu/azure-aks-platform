@@ -89,6 +89,16 @@ variable "aks_user_node_pools" {
   }
 }
 
+variable "db_sku_name" {
+  description = "PostgreSQL Flexible Server SKU: tier prefix (B, GP, MO) plus VM size, e.g. B_Standard_B1ms."
+  type        = string
+
+  validation {
+    condition     = can(regex("^(B|GP|MO)_Standard_", var.db_sku_name))
+    error_message = "db_sku_name must start with B_Standard_, GP_Standard_ or MO_Standard_."
+  }
+}
+
 variable "extra_tags" {
   description = "Additional tags merged into the common tags."
   type        = map(string)

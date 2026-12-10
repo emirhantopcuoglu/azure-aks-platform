@@ -14,3 +14,5 @@ aks_user_node_pools = {
   apps  = { vm_size = "Standard_D2pls_v6", node_count = 2 }
   batch = { vm_size = "Standard_D2pls_v6", node_count = 1 }
 }
+
+db_sku_name = "GP_Standard_D2ds_v5"

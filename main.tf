@@ -28,3 +28,15 @@ module "aks" {
   user_node_pools     = var.aks_user_node_pools
   tags                = local.common_tags
 }
+
+module "database" {
+  source = "./modules/database"
+
+  name_suffix         = local.name_suffix
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  vnet_id             = module.network.vnet_id
+  subnet_id           = module.network.db_subnet_id
+  sku_name            = var.db_sku_name
+  tags                = local.common_tags
+}

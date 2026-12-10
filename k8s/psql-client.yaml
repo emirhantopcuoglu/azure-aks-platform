@@ -7,12 +7,23 @@ metadata:
   name: psql-client
 spec:
   restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
   containers:
     - name: psql
       # Same major version as the server
       image: postgres:17-alpine
       # Keep the container running so psql can be started in it with kubectl exec
       command: ["sleep", "3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
       envFrom:
         - secretRef:
             name: postgres-admin
@@ -27,4 +38,5 @@ spec:
           cpu: 50m
           memory: 64Mi
         limits:
+          cpu: 200m
           memory: 128Mi

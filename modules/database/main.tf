@@ -4,6 +4,14 @@ locals {
 
   # 32 GB is the smallest storage size and maps to the cheapest disk tier (P4)
   storage_mb = 32768
+
+  # Audit logging and per-IP throttling after repeated login failures (CIS Azure benchmark);
+  # connection_throttle.enable is off by default on Flexible Server
+  server_parameters = {
+    "log_connections"            = "on"
+    "log_checkpoints"            = "on"
+    "connection_throttle.enable" = "on"
+  }
 }
 
 # Letters and digits only: special characters would need escaping in connection strings,
@@ -47,4 +55,12 @@ resource "azurerm_postgresql_flexible_server" "main" {
 
   # Azure rejects the server if its DNS zone is not linked to the VNet yet
   depends_on = [azurerm_private_dns_zone_virtual_network_link.postgresql]
+}
+
+resource "azurerm_postgresql_flexible_server_configuration" "main" {
+  for_each = local.server_parameters
+
+  name      = each.key
+  server_id = azurerm_postgresql_flexible_server.main.id
+  value     = each.value
 }

@@ -1,0 +1,47 @@
+name: Terraform apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.tf"
+      - "environments/**"
+      - ".terraform.lock.hcl"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TERRAFORM_VERSION: "1.16.6"
+
+# Apply and destroy share one queue so they never change the same state at once
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Waits for a reviewer's approval; the apply identity trusts only jobs in this environment
+    environment: dev
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_APPLY_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - run: terraform init -input=false -backend-config=environments/dev.backend.hcl
+
+      - run: terraform plan -input=false -no-color -var-file=environments/dev.tfvars -out=tfplan
+
+      - run: terraform apply -input=false -no-color tfplan

@@ -1,0 +1,84 @@
+name: Terraform PR
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+env:
+  TERRAFORM_VERSION: "1.16.6"
+  # Pinned by digest: a moved tag cannot swap the image (see the March 2026 Trivy compromise)
+  TFLINT_IMAGE: ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - run: terraform fmt -check -recursive
+
+      - run: terraform init -backend=false -input=false
+
+      - run: terraform validate
+
+      - name: tflint
+        # The token avoids GitHub API rate limits when tflint downloads the azurerm plugin
+        run: >-
+          docker run --rm -e GITHUB_TOKEN -v "$PWD:/data" -w /data --entrypoint sh "$TFLINT_IMAGE"
+          -c "tflint --init && tflint --recursive"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: trivy
+        run: docker run --rm -v "$PWD:/src" -w /src "$TRIVY_IMAGE" config .
+
+  plan:
+    needs: lint
+    # Pull requests from forks get no OIDC token, so they stop after lint
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, prod]
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_PLAN_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - run: terraform init -input=false -backend-config=environments/${{ matrix.environment }}.backend.hcl
+
+      # The plan identity can only read state, so the plan runs without a lock
+      - run: >-
+          terraform plan -input=false -lock=false -no-color
+          -var-file=environments/${{ matrix.environment }}.tfvars -out=tfplan
+
+      - name: Post plan to the pull request
+        run: bash .github/scripts/post-plan-comment.sh
+        env:
+          ENVIRONMENT: ${{ matrix.environment }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,30 @@
+# Throwaway pod for checking that the private database is reachable from inside the cluster.
+# Expects a secret named postgres-admin with PGHOST, PGUSER and PGPASSWORD, which psql reads
+# from the environment; create it from the Terraform outputs before applying this file.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: psql-client
+spec:
+  restartPolicy: Never
+  containers:
+    - name: psql
+      # Same major version as the server
+      image: postgres:17-alpine
+      # Keep the container running so psql can be started in it with kubectl exec
+      command: ["sleep", "3600"]
+      envFrom:
+        - secretRef:
+            name: postgres-admin
+      env:
+        - name: PGDATABASE
+          value: postgres
+        # Flexible Server accepts only TLS connections
+        - name: PGSSLMODE
+          value: require
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 128Mi

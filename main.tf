@@ -31,6 +31,7 @@ module "aks" {
 
 module "database" {
   source = "./modules/database"
+  count  = var.enable_database ? 1 : 0
 
   name_suffix         = local.name_suffix
   resource_group_name = azurerm_resource_group.main.name

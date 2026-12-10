@@ -89,6 +89,11 @@ variable "aks_user_node_pools" {
   }
 }
 
+variable "enable_database" {
+  description = "Create the PostgreSQL server and its private DNS zone; the database subnet exists either way."
+  type        = bool
+}
+
 variable "db_sku_name" {
   description = "PostgreSQL Flexible Server SKU: tier prefix (B, GP, MO) plus VM size, e.g. B_Standard_B1ms."
   type        = string

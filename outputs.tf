@@ -13,20 +13,22 @@ output "aks_cluster_name" {
   value       = module.aks.cluster_name
 }
 
+# With count the database module is a list of zero or one instance; one() returns
+# the single value, or null when enable_database is false
 output "database_fqdn" {
-  description = "Private host name of the PostgreSQL server."
-  value       = module.database.server_fqdn
+  description = "Private host name of the PostgreSQL server; null when the database is disabled."
+  value       = one(module.database[*].server_fqdn)
 }
 
 output "database_administrator_login" {
   description = "Administrator user name of the PostgreSQL server."
-  value       = module.database.administrator_login
+  value       = one(module.database[*].administrator_login)
 }
 
 # Hidden in plan and apply output only; the value is still stored in plain text in the
 # state file and is printed by terraform output -raw database_administrator_password
 output "database_administrator_password" {
   description = "Administrator password of the PostgreSQL server."
-  value       = module.database.administrator_password
+  value       = one(module.database[*].administrator_password)
   sensitive   = true
 }

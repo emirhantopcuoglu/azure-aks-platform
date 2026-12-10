@@ -15,4 +15,5 @@ aks_user_node_pools = {
   batch = { vm_size = "Standard_D2pls_v6", node_count = 1 }
 }
 
-db_sku_name = "GP_Standard_D2ds_v5"
+enable_database = true
+db_sku_name     = "GP_Standard_D2ds_v5"

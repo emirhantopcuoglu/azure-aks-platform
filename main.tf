@@ -25,5 +25,6 @@ module "aks" {
   subnet_id           = module.network.aks_subnet_id
   node_vm_size        = var.aks_node_vm_size
   node_count          = var.aks_node_count
+  user_node_pools     = var.aks_user_node_pools
   tags                = local.common_tags
 }

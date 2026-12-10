@@ -70,6 +70,25 @@ variable "aks_node_count" {
   }
 }
 
+variable "aks_user_node_pools" {
+  description = "Extra AKS user node pools keyed by pool name; an empty map means only the system pool exists."
+  type = map(object({
+    vm_size    = string
+    node_count = number
+  }))
+
+  # Azure rejects an invalid pool name only at apply time, after the cluster already exists
+  validation {
+    condition     = alltrue([for name in keys(var.aks_user_node_pools) : can(regex("^[a-z][a-z0-9]{0,11}$", name))])
+    error_message = "Each aks_user_node_pools key must be 1-12 characters: a lowercase letter, then lowercase letters or digits."
+  }
+
+  validation {
+    condition     = alltrue([for pool in values(var.aks_user_node_pools) : pool.node_count >= 0])
+    error_message = "node_count of every aks_user_node_pools entry must be 0 or more."
+  }
+}
+
 variable "extra_tags" {
   description = "Additional tags merged into the common tags."
   type        = map(string)

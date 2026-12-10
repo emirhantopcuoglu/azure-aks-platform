@@ -28,6 +28,14 @@ variable "node_count" {
   type        = number
 }
 
+variable "user_node_pools" {
+  description = "Extra user node pools keyed by pool name; an empty map creates none."
+  type = map(object({
+    vm_size    = string
+    node_count = number
+  }))
+}
+
 variable "tags" {
   description = "Tags applied to the cluster."
   type        = map(string)

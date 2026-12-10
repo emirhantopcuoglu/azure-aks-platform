@@ -49,3 +49,19 @@ resource "azurerm_role_assignment" "subnet_network_contributor" {
   role_definition_name = "Network Contributor"
   principal_id         = azurerm_kubernetes_cluster.main.identity[0].principal_id
 }
+
+# for_each keys each pool by its name, so removing one entry from the map destroys
+# only that pool; with count, the pools after it would shift index and be recreated
+resource "azurerm_kubernetes_cluster_node_pool" "user" {
+  for_each = var.user_node_pools
+
+  name                  = each.key
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.main.id
+  mode                  = "User"
+  vm_size               = each.value.vm_size
+  node_count            = each.value.node_count
+  vnet_subnet_id        = var.subnet_id
+  os_disk_type          = "Managed"
+  os_disk_size_gb       = local.os_disk_size_gb
+  tags                  = var.tags
+}

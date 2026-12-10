@@ -7,3 +7,8 @@ output "location" {
   description = "Azure region the environment is deployed to."
   value       = azurerm_resource_group.main.location
 }
+
+output "aks_cluster_name" {
+  description = "Name of the AKS cluster, used by az aks get-credentials."
+  value       = module.aks.cluster_name
+}

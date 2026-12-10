@@ -5,7 +5,8 @@ terraform {
     resource_group_name  = "rg-tfstate"
     storage_account_name = "sttfstateac92e6ef"
     container_name       = "tfstate"
-    key                  = "dev.tfstate"
+    # key is left out on purpose: each environment passes its own state file at init,
+    # e.g. terraform init -backend-config=environments/dev.backend.hcl
     # Shared key access is disabled on the account, so authenticate with Entra ID
     use_azuread_auth = true
   }

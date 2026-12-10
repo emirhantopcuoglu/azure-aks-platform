@@ -9,3 +9,5 @@ aks_node_vm_size = "Standard_D2pls_v6"
 aks_node_count   = 1
 
 aks_user_node_pools = {}
+
+db_sku_name = "B_Standard_B1ms"

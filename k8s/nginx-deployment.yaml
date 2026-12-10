@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  labels:
+    app: nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          # Stable line pinned to a minor version; the image is multi-arch, so it runs on Arm64 nodes
+          image: nginx:1.30-alpine
+          ports:
+            - containerPort: 80
+          # The scheduler places pods by their requests; the memory limit keeps one
+          # misbehaving pod from starving the system pods on the single small node
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

@@ -14,17 +14,36 @@ spec:
       labels:
         app: nginx
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: nginx
-          # Stable line pinned to a minor version; the image is multi-arch, so it runs on Arm64 nodes
-          image: nginx:1.30-alpine
+          # Unprivileged build: listens on 8080 and writes its runtime files to /tmp,
+          # so it runs as a non-root user on a read-only root file system
+          image: nginxinc/nginx-unprivileged:1.30-alpine
           ports:
-            - containerPort: 80
-          # The scheduler places pods by their requests; the memory limit keeps one
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # The scheduler places pods by their requests; the limits keep one
           # misbehaving pod from starving the system pods on the single small node
           resources:
             requests:
               cpu: 50m
               memory: 64Mi
             limits:
+              cpu: 200m
               memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

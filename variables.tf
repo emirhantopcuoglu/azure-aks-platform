@@ -55,6 +55,21 @@ variable "db_subnet_prefix" {
   }
 }
 
+variable "aks_node_vm_size" {
+  description = "VM size of the AKS system node pool; needs at least 2 vCPUs and 4 GB memory."
+  type        = string
+}
+
+variable "aks_node_count" {
+  description = "Number of nodes in the AKS system node pool."
+  type        = number
+
+  validation {
+    condition     = var.aks_node_count >= 1
+    error_message = "aks_node_count must be at least 1: the system node pool cannot be empty."
+  }
+}
+
 variable "extra_tags" {
   description = "Additional tags merged into the common tags."
   type        = map(string)

@@ -15,3 +15,15 @@ module "network" {
   db_subnet_prefix    = var.db_subnet_prefix
   tags                = local.common_tags
 }
+
+module "aks" {
+  source = "./modules/aks"
+
+  name_suffix         = local.name_suffix
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  subnet_id           = module.network.aks_subnet_id
+  node_vm_size        = var.aks_node_vm_size
+  node_count          = var.aks_node_count
+  tags                = local.common_tags
+}

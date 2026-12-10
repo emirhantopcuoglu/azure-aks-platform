@@ -9,8 +9,6 @@ terraform {
   }
 }
 
-# Subscription comes from the active Azure CLI session (az account show),
-# so no subscription ID is hardcoded in the repository
 provider "azurerm" {
   features {}
 }

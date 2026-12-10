@@ -1,0 +1,35 @@
+misconfigurations:
+  - id: AZU-0041
+    paths:
+      - modules/aks/main.tf
+    statement: Authorized IP ranges need a fixed operator IP. API access is gated by Entra ID and RBAC, and clusters are short-lived.
+
+  - id: AZU-0065
+    paths:
+      - modules/aks/main.tf
+    statement: A private API server needs a VPN or jump host to reach; out of scope for this project.
+
+  - id: AZU-0040
+    paths:
+      - modules/aks/main.tf
+    statement: Azure Monitor logging needs a paid Log Analytics workspace; out of scope for this project.
+
+  - id: AZU-0066
+    paths:
+      - modules/aks/main.tf
+    statement: The Azure Policy add-on adds system pods that a single small node cannot spare.
+
+  - id: AZU-0067
+    paths:
+      - modules/aks/main.tf
+    statement: OS disks are encrypted at rest with platform-managed keys; customer-managed keys need Key Vault.
+
+  - id: KSV-0125
+    paths:
+      - k8s/nginx-deployment.yaml
+    statement: Public Docker Hub image for a sample workload; a production setup would pull from a private registry such as ACR.
+
+  - id: KSV-0110
+    paths:
+      - k8s/*.yaml
+    statement: Sample workloads only; nothing else runs in the default namespace.
